@@ -37,8 +37,7 @@ class Team:
                 "quarter": quarter,
             })
     
-    def getScore(self):
-        print(self.score)
+    def get_score(self):
         return self.score
     
     def display_stats(self):
@@ -54,12 +53,10 @@ class Team:
         print(f"{self.name} off ground players:", [player.name for player in self.off_ground])
         return [player.name for player in self.off_ground]
     
-    def getName(self):
-        print(self.name)
+    def get_name(self):
         return self.name
     
-    def getPlayers(self):
-        print(self.players)
+    def get_players(self):
         return self.players
     
     def get_player(self, name):

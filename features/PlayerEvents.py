@@ -64,7 +64,7 @@ class Event(ABC):
         if stats is None:
             return None
         for stat_name in stat_names:
-            stats.inc_rating(player.getWeightings().get_weight(stat_name) * amount)
+            stats.inc_rating(player.get_weightings().get_weight(stat_name) * amount)
         if hasattr(player, "current_game_stats"):
             player.rating = stats.live_rating
         return stats
@@ -81,7 +81,7 @@ class Event(ABC):
         stats = self._get_stats_for(player)
         if stats is None:
             return None
-        weight = player.getFantasyWeightings().get_weight(weight_key)
+        weight = player.get_fantasy_weightings().get_weight(weight_key)
         stats.inc_fantasy(int(weight * count))
         return stats
     

@@ -21,6 +21,10 @@ class ChainTracker:
         self.on_chain_closed = on_chain_closed  # callable(chain) or None
 
     def process_chain(self, event):
+        # Reviews alter an existing result; they are not possession-chain events.
+        if getattr(event, "event_type", None) == "event_review":
+            return
+
         if self.current_chain is None:
             if event.starts_chain():
                 self._start_chain(event)

@@ -63,6 +63,7 @@ class MatchEngine:
             Player("James Worpel", 5, "Midfield", None),
         ]
 
+        self._complete_roster(builder)
         return builder.build()
 
     def create_away_team(self):
@@ -82,7 +83,34 @@ class MatchEngine:
             Player("David Astbury", 6, "Defender", None),
         ]
 
+        self._complete_roster(builder)
         return builder.build()
+
+    @staticmethod
+    def _complete_roster(builder):
+        """Fill the sample lineup to 18 on-field players and four interchange."""
+        used_numbers = {
+            player.number
+            for player in builder.starting_players + builder.bench_players
+        }
+        next_number = 1
+
+        def add_squad_player(group, target_size, label):
+            nonlocal next_number
+            while len(group) < target_size:
+                while next_number in used_numbers:
+                    next_number += 1
+                group.append(Player(
+                    f"{builder.name} {label} {len(group) + 1}",
+                    next_number,
+                    "Utility",
+                    None,
+                ))
+                used_numbers.add(next_number)
+                next_number += 1
+
+        add_squad_player(builder.starting_players, 18, "Player")
+        add_squad_player(builder.bench_players, 4, "Interchange")
 
     def run(self, raw_events):
 

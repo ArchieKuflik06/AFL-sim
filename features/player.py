@@ -11,10 +11,10 @@ class Player:
         self.weightings = RatingWeightings()
         self.fantasy_weightings = FantasyWeightings()
 
-    def getWeightings(self):
+    def get_weightings(self):
         return self.weightings
 
-    def getFantasyWeightings(self):
+    def get_fantasy_weightings(self):
         return self.fantasy_weightings
 
     def reset_game_stats(self):
@@ -24,20 +24,16 @@ class Player:
         print(f"{self.name} stats:", self.current_game_stats.to_dict())
         print("\n")
 
-    def getName(self):
-        print(self.name)
+    def get_name(self):
         return self.name
     
-    def getTeam(self):
-        print(self.team)
+    def get_team(self):
         return self.team
     
-    def getPosition(self):
-        print(self.position)
+    def get_position(self):
         return self.position
     
-    def getRating(self):
-        print(self.rating)
-        return self.rating
+    def get_rating(self):
+        return self.current_game_stats.live_rating
     
     

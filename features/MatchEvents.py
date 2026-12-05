@@ -109,7 +109,7 @@ class EventReview(MatchEvent):
         self.event = None
 
     def starts_chain(self):
-        return True
+        return False
 
     def _resolve_target(self):
         for e in self.match.events:

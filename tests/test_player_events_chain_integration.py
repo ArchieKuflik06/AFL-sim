@@ -162,14 +162,12 @@ def test_out_of_bounds_mid_chain_does_not_close_it(tracker, hawks):
     assert tracker.get_current_chain().events[-1] is oob
 
 
-def test_event_review_can_start_a_chain_if_none_is_open(tracker, hawks):
-    # EventReview inherits MatchEvent's default ends_chain()->False and
-    # has a valid .team, so if fed to process_chain() while no chain is
-    # open, it starts a new one-event chain just like any other event.
+def test_event_review_does_not_start_a_chain_if_none_is_open(tracker, hawks):
     lewis = find_player(hawks, "Mitch Lewis")
     goal = GoalEvent(lewis, 0.1, 1, hawks, is_effective=True)
     tracker.process_chain(goal)
     assert tracker.get_current_chain() is None
+    completed_chains = list(tracker.chains)
 
     review = EventReview(
         match=None, chain_tracker=tracker, player=lewis, time=0.11,
@@ -177,5 +175,5 @@ def test_event_review_can_start_a_chain_if_none_is_open(tracker, hawks):
     )
     tracker.process_chain(review)
 
-    assert tracker.get_current_chain() is not None
-    assert tracker.get_current_chain().events == [review]
+    assert tracker.get_current_chain() is None
+    assert tracker.chains == completed_chains
