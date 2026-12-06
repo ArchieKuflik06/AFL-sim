@@ -1,0 +1,1 @@
+Rows with 0 percent TOG are players snamed but did not play, they are exlcuded from player_match_stats. Need to be mindful when going into older stats tho as these rules may need to differ
