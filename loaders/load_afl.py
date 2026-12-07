@@ -164,11 +164,24 @@ def load(csv_path, engine=None, tables=None):
     engine = engine or get_engine()
     tables = tables if tables is not None else _reflect(engine)
 
-    df = clean(pd.read_csv(csv_path))
+    raw = pd.read_csv(csv_path)
+
+    # Match IDs embed the season (CD_M20240140001 -> 2024). The folder name must agree,
+    # otherwise a mislabelled file would silently overwrite another season's rows.
+    # Checked on the raw data, before clean() can drop anything.
+    file_year = Path(csv_path).parent.name
+    ids_year = set(raw["providerId"].str[4:8])
+    if ids_year != {file_year}:
+        raise ValueError(
+            f"{csv_path}: match IDs are for {sorted(ids_year)}, folder says {file_year}"
+        )
+
+    df = clean(raw)
     if df.empty:
         print(f"{csv_path}: no finished matches, skipped")
         return {"rows": 0, "matches": 0, "new_players": 0}
 
+    
     with engine.begin() as conn:
         # Foreign keys dictate this order.
         club_ids = upsert_clubs(conn, tables, df)

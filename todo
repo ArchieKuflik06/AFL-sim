@@ -30,3 +30,5 @@
  events being interactive for users
  add seasons/fixtures
  Given a historical game a plausible sequence of events - train ML??
+
+ proper database testing instea of pytest
