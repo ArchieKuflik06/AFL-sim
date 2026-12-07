@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+
 import pandas as pd
 from sqlalchemy import MetaData, select
 # Only the postgresql dialect's insert supports ON CONFLICT.
@@ -9,6 +12,7 @@ from loaders.db import get_engine
 
 # Stored in every `source` column so another data source can't collide with these IDs.
 SOURCE = "afl"
+RAW_DIR = Path("data/raw/fitzroy")
 
 
 def to_int(v):
@@ -41,8 +45,9 @@ def upsert_clubs(conn, tables, df):
 def upsert_players(conn, tables, df):
     """Create a player and alias row for every unseen AFL player ID.
 
-    Returns {AFL player ID: our players.id}, so stats can reference players
-    without ever storing the source's ID outside player_aliases.
+    Returns ({AFL player ID: our players.id}, number of players created).
+    The count is a health check: for a later season it should only be the new
+    players, never a whole roster.
     """
     aliases = tables["player_aliases"]
 
@@ -54,6 +59,7 @@ def upsert_players(conn, tables, df):
         )
     }
 
+    created = 0
     for r in df.drop_duplicates("player.playerId").to_dict("records"):
         src_id = r["player.playerId"]
         if src_id in existing:
@@ -68,13 +74,15 @@ def upsert_players(conn, tables, df):
         conn.execute(insert(aliases).values(
             player_id=pid, source=SOURCE, source_player_id=src_id))
         existing[src_id] = pid
-    return existing
+        created += 1
+    return existing, created
 
 
 def upsert_matches(conn, tables, df, club_ids):
-    """Insert or update one row per match, and return {AFL match ID: matches.id}.
+    """Insert or update one row per match in this file, and return {AFL match ID: matches.id}.
 
     Existing matches are overwritten so a corrected re-export replaces old values.
+    Only the matches in this file are returned.
     """
     rows = []
     for r in df.drop_duplicates("providerId").to_dict("records"):
@@ -97,8 +105,13 @@ def upsert_matches(conn, tables, df, club_ids):
               ("round", "played_at", "venue", "home_club_id", "away_club_id")},
     )
     conn.execute(stmt, rows)
+
     # Scores are left empty: this source has none.
-    found = conn.execute(select(m.c.id, m.c.source_match_id).where(m.c.source == SOURCE))
+    in_file = [r["source_match_id"] for r in rows]
+    found = conn.execute(
+        select(m.c.id, m.c.source_match_id)
+        .where(m.c.source == SOURCE, m.c.source_match_id.in_(in_file))
+    )
     return {src_id: mid for mid, src_id in found}
 
 
@@ -106,6 +119,7 @@ def upsert_stats(conn, tables, df, club_ids, player_ids, match_ids):
     """Insert or update one stat row per (match, player).
 
     Uses the lookup dicts from the earlier steps to fill the three foreign keys.
+    A stat column missing from this export is stored as NULL.
     """
     rows = []
     for r in df.to_dict("records"):
@@ -113,14 +127,15 @@ def upsert_stats(conn, tables, df, club_ids, player_ids, match_ids):
             "match_id": match_ids[r["providerId"]],
             "player_id": player_ids[r["player.playerId"]],
             "club_id": club_ids[r["team.name"]],
-            "position": r["player.player.position"],
-            "jumper_number": to_int(r["player.jumperNumber"]),
+            "position": r.get("player.player.position"),
+            "jumper_number": to_int(r.get("player.jumperNumber")),
         }
         # clean() already renamed columns, so mapping values are the keys to read.
+        # .get() returns None for a column this export doesn't have.
         for col in INT_MAP.values():
-            row[col] = to_int(r[col])
+            row[col] = to_int(r.get(col))
         for col in FLOAT_MAP.values():
-            row[col] = to_float(r[col])
+            row[col] = to_float(r.get(col))
         rows.append(row)
 
     stmt = insert(tables["player_match_stats"])
@@ -132,28 +147,66 @@ def upsert_stats(conn, tables, df, club_ids, player_ids, match_ids):
     conn.execute(stmt, rows)
 
 
-def load(csv_path):
+def _reflect(engine):
+    """Read the table definitions from Postgres, so migrations stay the single source of truth."""
+    meta = MetaData()
+    meta.reflect(bind=engine)
+    return meta.tables
+
+
+def load(csv_path, engine=None, tables=None):
     """Load one exported CSV into Postgres: clean it, then upsert in one transaction.
 
-    Safe to rerun: every step is an upsert, and a failure rolls everything back.
+    Safe to rerun: every step is an upsert, and a failure rolls back this file only.
+    engine and tables can be passed in so load_many doesn't rebuild them per file.
+    Returns a small summary dict.
     """
-    engine = get_engine()
-    meta = MetaData()
-    # Reflection reads table definitions from Postgres, so migrations stay the
-    # single source of truth.
-    meta.reflect(bind=engine)
-    tables = meta.tables
+    engine = engine or get_engine()
+    tables = tables if tables is not None else _reflect(engine)
 
     df = clean(pd.read_csv(csv_path))
+    if df.empty:
+        print(f"{csv_path}: no finished matches, skipped")
+        return {"rows": 0, "matches": 0, "new_players": 0}
 
     with engine.begin() as conn:
         # Foreign keys dictate this order.
         club_ids = upsert_clubs(conn, tables, df)
-        player_ids = upsert_players(conn, tables, df)
+        player_ids, new_players = upsert_players(conn, tables, df)
         match_ids = upsert_matches(conn, tables, df, club_ids)
         upsert_stats(conn, tables, df, club_ids, player_ids, match_ids)
-    print(f"loaded {len(df)} stat rows, {len(match_ids)} matches")
+
+    summary = {"rows": len(df), "matches": len(match_ids), "new_players": new_players}
+    print(f"{csv_path}: {summary['rows']} stat rows, "
+          f"{summary['matches']} matches, {summary['new_players']} new players")
+    return summary
+
+
+def load_many(csv_paths):
+    """Load several files in order, one transaction each, and return the paths that failed.
+
+    A failure in one file doesn't stop the others, since each file commits or
+    rolls back on its own.
+    """
+    engine = get_engine()
+    tables = _reflect(engine)
+
+    failed = []
+    for path in csv_paths:
+        try:
+            load(path, engine=engine, tables=tables)
+        except Exception as exc:
+            print(f"{path}: FAILED ({type(exc).__name__}: {exc})")
+            failed.append(path)
+    return failed
 
 
 if __name__ == "__main__":
-    load("data/raw/fitzroy/2024/afl_stats_2024.csv")
+    # Paths given on the command line win; otherwise load every season on disk.
+    paths = sys.argv[1:] or sorted(str(p) for p in RAW_DIR.glob("*/*.csv"))
+    if not paths:
+        sys.exit(f"No CSV files found under {RAW_DIR}")
+
+    failed = load_many(paths)
+    if failed:
+        sys.exit(f"{len(failed)} file(s) failed: {failed}")
