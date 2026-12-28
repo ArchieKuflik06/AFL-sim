@@ -189,19 +189,19 @@ def test_rushed_behind_is_not_player_attributed(hawks):
     assert rb.event_type == "rushed_behind"
 
 
-def test_rushed_behind_apply_raises_type_error(hawks):
-    # ScoreEvent.apply()'s non-player-attributed branch calls
-    # self._increment_team_stats(self._stat_key, amount=amount), but
-    # _increment_team_stats() only accepts *stat_names (no amount kwarg),
-    # so calling apply() on a RushedBehindEvent currently raises TypeError.
-    rb = RushedBehindEvent(find_player(hawks, "Mitch Lewis"), 0.1, 1, hawks)
-    with pytest.raises(TypeError):
-        rb.apply()
+def test_rushed_behind_apply_updates_only_team_stats(hawks):
+    player = find_player(hawks, "Mitch Lewis")
+    rb = RushedBehindEvent(player, 0.1, 1, hawks)
+
+    rb.apply()
+
+    assert hawks.current_game_stats.rushed_behinds == 1
+    assert player.current_game_stats.behinds == 0
+    assert hawks.score == 1
 
 
 def test_rushed_behind_ends_chain_with_its_own_reason(tracker, hawks):
-    # ends_chain()/chain_end_reason don't depend on apply(), so chain
-    # behaviour can still be tested even though apply() itself raises.
+    # Chain behavior is independent of the event's stat accounting.
     lewis = find_player(hawks, "Mitch Lewis")
     rb = RushedBehindEvent(lewis, 0.1, 1, hawks)
     assert rb.ends_chain() is True

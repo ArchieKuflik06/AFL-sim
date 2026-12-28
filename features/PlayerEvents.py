@@ -69,8 +69,8 @@ class Event(ABC):
             player.rating = stats.live_rating
         return stats
 
-    def _increment_team_stats(self, *stat_names):
-        return self._increment_stats(self.team, *stat_names)
+    def _increment_team_stats(self, *stat_names, amount=1):
+        return self._increment_stats(self.team, *stat_names, amount=amount)
     
     def _apply_to_player_and_team(self, player, team, *stat_names):
         self._increment_stats(player, *stat_names)
