@@ -5,6 +5,7 @@
  Validation/error handling — decide skip-and-log vs. hard-fail for malformed events (unknown event_type, missing player/team names) before this becomes a real API feed
 
  chain - test stat/end reasons with kick ins and turnovers - freekicks also need to start chains 
+ Handle rushed behinds consistently in event generation and team stat accounting
 
 3. Additive engine features (safe anytime, no reshaping needed)
 

@@ -15,4 +15,4 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 
 [tool.setuptools.packages.find]
-include = ["builders*", "engines*", "features*", "game_stats*", "rating_system*"]
+include = ["builders*", "engines*", "features*", "game_stats*", "generator*", "rating_system*"]
