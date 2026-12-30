@@ -1,5 +1,5 @@
 # Match stores the teams and the event timeline.
-from features.team import Team
+from features.Team import Team
 '''
 to do: post hoc - score involvements, scores
 added stat events ground ball gets one percenters

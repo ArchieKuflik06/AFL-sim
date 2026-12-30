@@ -4,8 +4,8 @@ import pandas as pd
 from sqlalchemy import text
 
 from loaders.Cleaning import clean
-from loaders.db import get_engine
-from loaders.load_afl import RAW_DIR
+from loaders.Db import get_engine
+from loaders.LoadAfl import RAW_DIR
 
 TABLES = ["clubs", "players", "player_aliases", "matches", "player_match_stats"]
 

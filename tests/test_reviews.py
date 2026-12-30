@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from features.Match import Match
 from features.PlayerEvents import GoalEvent, BehindEvent, Mark, FreeDisposal, FreeKickReason, Tackle, KickEvent
 from features.MatchEvents import EventReview, OutOfBounds
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 
 
 class ReviewTests(unittest.TestCase):

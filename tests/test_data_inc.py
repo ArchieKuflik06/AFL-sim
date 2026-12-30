@@ -18,8 +18,8 @@ from features.PlayerEvents import (
     OnePercenter,
     KnockOns,
 )
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 from game_stats.Data_Classes import BaseStats, PlayerStats
 
 

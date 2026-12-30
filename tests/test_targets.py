@@ -1,8 +1,8 @@
 import pytest
 from sqlalchemy import text
 
-from generator.targets import STATS, get_match_targets
-from loaders.db import get_engine
+from generator.Targets import STATS, get_match_targets
+from loaders.Db import get_engine
 
 
 @pytest.fixture

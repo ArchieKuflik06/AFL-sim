@@ -13,8 +13,8 @@ from features.PlayerEvents import (
     Mark,
     RushedBehindEvent,
 )
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 
 
 class TestEngineStatEffects(unittest.TestCase):

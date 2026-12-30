@@ -1,6 +1,6 @@
 import pytest
 
-from generator.counts import EVENT_KINDS, UnsatisfiableTargets, event_counts
+from generator.Counts import EVENT_KINDS, UnsatisfiableTargets, event_counts
 
 
 def make_player(**overrides):

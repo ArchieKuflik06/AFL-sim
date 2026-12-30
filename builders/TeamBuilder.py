@@ -1,5 +1,5 @@
 # Builder for assembling starting and bench line-ups.
-from features.team import Team
+from features.Team import Team
 
 class TeamBuilder:
     def __init__(self, name):

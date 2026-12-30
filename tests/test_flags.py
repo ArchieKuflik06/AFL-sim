@@ -3,8 +3,8 @@ import inspect
 import pytest
 
 from features.PlayerEvents import BehindEvent, GoalEvent, HandballEvent, KickEvent, Mark
-from generator.counts import EVENT_KINDS
-from generator.flags import default_flags
+from generator.Counts import EVENT_KINDS
+from generator.Flags import default_flags
 
 
 EVENT_CLASSES = {

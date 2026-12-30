@@ -8,8 +8,8 @@ Place this `tests/` directory alongside your existing top-level packages
 """
 import pytest
 
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 
 
 def make_roster_team(name, player_specs):

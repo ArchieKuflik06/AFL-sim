@@ -1,5 +1,5 @@
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 
 def setUp(self):
     self.player = Player("Player", 1, "Midfield", None)

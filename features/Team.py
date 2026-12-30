@@ -1,5 +1,4 @@
 # Team state, line-up tracking, and interchange logic.
-from features import player
 from game_stats.Data_Classes import TeamStats as Stats
 
 class Team:

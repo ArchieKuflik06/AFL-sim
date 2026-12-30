@@ -1,7 +1,7 @@
 import pytest
 
-from loaders.checks import bad_disposal_rows, csv_paths, db_counts, expected_counts
-from loaders.load_afl import load_many
+from loaders.Checks import bad_disposal_rows, csv_paths, db_counts, expected_counts
+from loaders.LoadAfl import load_many
 
 needs_data = pytest.mark.skipif(not csv_paths(), reason="no raw data files present")
 

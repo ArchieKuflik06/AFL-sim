@@ -3,10 +3,10 @@ from collections import Counter, defaultdict
 import pytest
 from sqlalchemy import text
 
-from generator.counts import EVENT_KINDS
-from generator.plan import PlanTargetsError, build_plan
-from generator.targets import get_match_targets
-from loaders.db import get_engine
+from generator.Counts import EVENT_KINDS
+from generator.Plan import PlanTargetsError, build_plan
+from generator.Targets import get_match_targets
+from loaders.Db import get_engine
 
 
 def player(name, kicks, handballs, marks, goals, behinds, player_id=None):

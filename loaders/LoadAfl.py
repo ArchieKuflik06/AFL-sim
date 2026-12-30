@@ -7,7 +7,7 @@ from sqlalchemy import MetaData, select
 from sqlalchemy.dialects.postgresql import insert
 
 from loaders.Cleaning import clean, INT_MAP, FLOAT_MAP
-from loaders.db import get_engine
+from loaders.Db import get_engine
 
 
 # Stored in every `source` column so another data source can't collide with these IDs.

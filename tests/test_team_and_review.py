@@ -2,8 +2,8 @@ from engines.MatchEngine import MatchEngine
 from features.Match import Match
 from features.MatchEvents import EventReview
 from features.PlayerEvents import BehindEvent, GoalEvent
-from features.player import Player
-from features.team import Team
+from features.Player import Player
+from features.Team import Team
 
 
 def test_sample_teams_have_full_afl_rosters_and_lineups():

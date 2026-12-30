@@ -4,8 +4,8 @@ import pandas as pd
 import pytest
 from sqlalchemy import text
 
-from loaders.db import get_engine
-from loaders.load_afl import load, load_many, RAW_DIR
+from loaders.Db import get_engine
+from loaders.LoadAfl import load, load_many, RAW_DIR
 
 CSVS = sorted(RAW_DIR.glob("*/*.csv"))
 TABLES = ["clubs", "players", "player_aliases", "matches", "player_match_stats"]

@@ -1,4 +1,4 @@
-from loaders.checks import db_counts, expected_counts, bad_disposal_rows
+from loaders.Checks import db_counts, expected_counts, bad_disposal_rows
 
 want, got = expected_counts(), db_counts()
 for table in got:

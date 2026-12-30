@@ -5,8 +5,7 @@ from engines.EventProcessor import EventProcessor
 from engines.EventLoader import EventLoader
 from engines.ChainTracker import ChainTracker
 from game_stats.TeamStats import CalcTeamStats
-from features import Match, player
-from features.player import Player
+from features.Player import Player
 from features.MatchEvents import EventReview
 
 

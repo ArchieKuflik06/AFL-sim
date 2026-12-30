@@ -1,6 +1,6 @@
 import json
 
-from engines.event_exporter import EventExporter
+from engines.EventExporter import EventExporter
 
 
 def test_write_events_json(tmp_path):
