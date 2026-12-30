@@ -1,6 +1,6 @@
 """Translate a player's target stats into event counts."""
 
-from generator.targets import STATS
+from generator.Targets import STATS
 
 EVENT_KINDS = ("kick", "handball", "mark", "goal", "behind")
 

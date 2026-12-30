@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from typing import Any
 
-from generator.counts import EVENT_KINDS, UnsatisfiableTargets, event_counts
-from generator.flags import default_flags
+from generator.Counts import EVENT_KINDS, UnsatisfiableTargets, event_counts
+from generator.Flags import default_flags
 
 
 @dataclass(frozen=True)

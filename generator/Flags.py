@@ -1,6 +1,6 @@
 """Default constructor flags for the supported generated event kinds."""
 
-from generator.counts import EVENT_KINDS
+from generator.Counts import EVENT_KINDS
 
 _DISPOSAL_FLAGS = {
     "is_effective": False,

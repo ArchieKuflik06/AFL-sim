@@ -1,10 +1,10 @@
 from sqlalchemy import text
 
-from loaders.db import get_engine
+from loaders.Db import get_engine
 
 STATS = ["kicks", "handballs", "marks", "goals", "behinds"]
 
-PLAYERS_SQL = text("""SELECT p.full_name, p.id AS player_id, c.name AS club, s.kicks, s.handballs, s.marks, s.goals, s.behinds, s.time_on_ground_pct
+PLAYERS_SQL = text("""SELECT p.full_name, p.id AS player_id, c.name AS club, s.kicks, s.handballs, s.marks, s.goals, s.behinds, s.time_on_ground_pct, s.jumper_number, s.position
 FROM player_match_stats s
 JOIN matches m ON m.id = s.match_id
 JOIN players p ON p.id = s.player_id
